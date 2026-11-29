@@ -308,7 +308,7 @@ It prints `Created project p1 at …`. Have your agent read `p1/AGENTS.md`.
 
 Your agent shares one plan per step in chat and proceeds through parts
 and meshes, the rigging interview, rig and animation, and direction. You
-choose camera, timing and composition in chat. Look at the work and leave
+choose camera, timing and composition in chat. Look at the work together and leave
 comments in [Review](https://github.com/rig-c/review#readme). See [Create's start guide](https://github.com/rig-c/create#install-and-start)
 for the first commands and output.
 
