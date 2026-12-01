@@ -10,6 +10,7 @@ afterAll(() => { rmSync(join(root, '.try-it'), { recursive: true, force: true })
 const versions = Object.fromEntries(packages.map(p => [p, '1.0.0']));
 const record = { status: 'PASS', complete: true, date: '2026-10-25', versions, guide_sha256: 'guide', run: 'https://example.invalid/run/1' };
 const reference = '# Reference\n\n## Tested with\n\nMac timing: 42 s, measured 2026-10-13.\n';
+const reportPlantedFailure = (message: string) => console.log(`::notice::PLANTED CONTROL: ${message}`);
 const fixture = (commands: string) => `## Try it first\n\n### 1. Set up\n\n\`\`\`sh\n${commands}\n\`\`\`\n\n### 2. Read state\n\n\`\`\`sh\ntest "$saved" = retained\ntest "$PWD" = "$start/sub"\n\`\`\`\n\n## Outside\n\n\`\`\`sh\nexit 99\n\`\`\`\n`;
 async function inDirectory(fn: (directory: string) => Promise<void>) {
   const directory = mkdtempSync(join(scratch, 'control-'));
@@ -82,8 +83,8 @@ test('planted broken topic-page command names its topic page, step and line and 
       'Run [9d](docs/guide/depth-turn.md#9d-turn-the-head-with-depth).',
     ].join('\n');
     const steps = extract(readmeStubOnly, { root: directory });
-    const result = await execute(steps, directory, []);
-    expect(result.exit).not.toBe(0);
+    const result = await execute(steps, directory, [], undefined, undefined, reportPlantedFailure);
+    expect(result.exit).toBe(127);
     expect(result.rows[0].status).toBe('PASS');
     expect(result.rows[1].status).toBe('FAIL');
     expect(result.rows[1].page).toBe('docs/guide/motion.md');
@@ -102,8 +103,8 @@ test('real shell preserves cwd and variables between extracted steps', async () 
 test('planted broken README command names its actual step and prevents later PASS', async () => {
   await inDirectory(async directory => {
     const doc = fixture('start="$PWD"\nmkdir sub\ncd sub\nsaved=retained').replace('saved=retained', 'command_that_does_not_exist_try_it');
-    const result = await execute(extract(doc), directory, []);
-    expect(result.exit).not.toBe(0); expect(result.rows[0].status).toBe('FAIL');
+    const result = await execute(extract(doc), directory, [], undefined, undefined, reportPlantedFailure);
+    expect(result.exit).toBe(127); expect(result.rows[0].status).toBe('FAIL');
     expect(result.rows[0].step).toBe('1. Set up'); expect(result.rows[0].line).toBe(doc.split('\n').indexOf('command_that_does_not_exist_try_it') + 1);
     expect(result.rows[1].status).toBe('NOT RUN');
   });
@@ -124,7 +125,7 @@ test('missing blocks, unterminated fences and unsupported executable fences refu
 });
 test('unclassified persistent command times out and names the step', async () => {
   await inDirectory(async directory => {
-    const result = await execute(extract(fixture('sleep 20')), directory, [], process.env, 100);
+    const result = await execute(extract(fixture('sleep 20')), directory, [], process.env, 100, reportPlantedFailure);
     expect(result.exit).toBe(124); expect(result.rows[0].step).toBe('1. Set up'); expect(result.rows[0].status).toBe('FAIL');
   });
 });
@@ -132,7 +133,7 @@ test('a failed browser stops its server and closes inherited output pipes prompt
   await inDirectory(async directory => {
     const source = '## Try it first\n### 10. Browser\n<!-- try-it-ci: server -->\n```sh\nsleep 30\n```\n';
     const start = performance.now();
-    const result = await execute(extract(source), directory, ['bash', '-c', 'exit 7'], process.env, 2000);
+    const result = await execute(extract(source), directory, ['bash', '-c', 'exit 7'], process.env, 2000, reportPlantedFailure);
     expect(result.exit).toBe(7); expect(result.rows[0].status).toBe('FAIL');
     expect(performance.now() - start).toBeLessThan(1500);
   });
