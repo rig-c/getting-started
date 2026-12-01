@@ -176,7 +176,14 @@ export function assertVersions(installed: Versions, before: Versions, after: Ver
 
 export type Row = { page: string; step: string; line: number; status: string; seconds?: number; reason?: string };
 // A single bash process preserves cd, variables and shell state between every fence.
-export async function execute(steps: Step[], directory: string, browserCommand: string[], env: Record<string, string | undefined> = process.env, timeoutMs = 55 * 60 * 1000) {
+export async function execute(
+  steps: Step[],
+  directory: string,
+  browserCommand: string[],
+  env: Record<string, string | undefined> = process.env,
+  timeoutMs = 55 * 60 * 1000,
+  reportFailure: (message: string) => void = message => console.error(`::error::${message}`),
+) {
   const rows: Row[] = steps.map(s => ({ page: s.page, step: s.title, line: s.line, status: 'NOT RUN', reason: 'not reached' }));
   const skipped = steps.flatMap((s, index) => s.blocks.filter(b => b.mode === 'not-run').map(b => ({ index, block: b })));
   if (skipped.length) {
@@ -259,7 +266,7 @@ export async function execute(steps: Step[], directory: string, browserCommand: 
     if (exit !== 0 && current >= 0) {
       rows[current].status = 'FAIL'; rows[current].seconds = +((performance.now() - started) / 1000).toFixed(3);
       rows[current].reason = timedOut ? 'walkthrough timeout (including unclassified persistent commands)' : `shell exit ${exit}`;
-      console.error(`::error::Page ${rows[current].page}, Step ${rows[current].step}, line ${rows[current].line}: ${rows[current].reason}`);
+      reportFailure(`Page ${rows[current].page}, Step ${rows[current].step}, line ${rows[current].line}: ${rows[current].reason}`);
     }
     return { rows, exit };
   } finally { clearTimeout(timer); clearTimeout(hardStop); stop(); await log.end(); }
