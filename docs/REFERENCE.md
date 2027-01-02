@@ -50,17 +50,17 @@ Latest complete CI run; timings below retain their original dates and machines.
 {
   "status": "PASS",
   "complete": true,
-  "date": "2026-12-29",
+  "date": "2027-01-02",
   "versions": {
-    "@rig-c/parts": "2.81.2",
-    "@rig-c/core": "3.14.0",
-    "@rig-c/pose": "1.7.0",
-    "@rig-c/play": "1.32.0"
+    "@rig-c/parts": "2.81.3",
+    "@rig-c/core": "3.14.1",
+    "@rig-c/pose": "1.8.0",
+    "@rig-c/play": "1.32.1"
   },
   "bun": "1.5.0",
   "guide_sha256": "2c5ec0460da92644034f9698f9e66095d0925e72b541d99b31a770a076b6e2d2",
-  "clone_commit": "6a1a0beea3dc2a7b091876d41d391fec973f85d1",
-  "run": "https://github.com/rig-c/getting-started/actions/runs/52506803002"
+  "clone_commit": "80aad5f0d56d05195e4106593efd5b39904a05b1",
+  "run": "https://github.com/rig-c/getting-started/actions/runs/53284586021"
 }
 ```
 <!-- try-it-tested:end -->
